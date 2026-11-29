@@ -4,6 +4,13 @@ All notable changes to DS Headbot are recorded here.
 
 ## [Unreleased]
 
+## [0.4.30] - 2026-11-29
+
+### Fixed
+
+- DS Bot batch upgrades now allow up to 15 minutes for each instance to finish installing and restart (instead of timing out after two minutes), wait for the update transition before accepting a running status, and continue with the remaining instances when one instance fails. Any incomplete instances are listed in the management page error area.
+- DS Bot batch upgrades read each instance's installed version against the selected target and skip instances already at that version, so retrying a partial batch does not reinstall completed instances.
+
 ## [0.4.29] - 2026-11-27
 
 ### Added

@@ -4,6 +4,12 @@ All notable changes to DS Headbot are recorded here.
 
 ## [Unreleased]
 
+## [0.4.31] - 2026-11-29
+
+### Added
+
+- **BROKER-DELIV-001 (PR #61):** messages sent while a team is offline are sealed in the communication journal and delivered FIFO when the recipient becomes reachable again. Attachments are archived when queued, and recipient liveness also recognizes recent broker activity to avoid false offline refusals when the process-status record lags.
+
 ## [0.4.30] - 2026-11-29
 
 ### Fixed

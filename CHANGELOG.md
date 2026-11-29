@@ -4,6 +4,12 @@ All notable changes to DS Headbot are recorded here.
 
 ## [Unreleased]
 
+## [0.4.32] - 2026-11-29
+
+### Fixed
+
+- Broker inbox pushes now resolve the lead Bot's current DSH session ID from its Bot record. This prevents accepted pushes from being sent to the stable Bot ID as if it were the conversation session.
+
 ## [0.4.31] - 2026-11-29
 
 ### Added

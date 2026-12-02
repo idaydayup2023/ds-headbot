@@ -195,6 +195,9 @@ test('release updater detects newer stable versions and launches a detached upda
   const manager = { root: path.join(root, 'headbot'), parentHome: path.join(root, 'dsh'), dshCommand: 'dsh', parentPort: 3080, controllerPath: 'dsh' }
   const updater = new HeadbotReleaseUpdater({
     currentVersion: '0.2.5', manager, restartCommand: '/bin/launchctl', restartArgs: ['kickstart', '-k', 'gui/501/com.deepseek.dsh'],
+    // PEER-PIN-001：安装面定位与队名录在 startUpgrade 拍注入下发（worker 只读盘）。
+    findInstallImpl: () => ({ currentRoot: '/fake/DeepSeekHarness/current', appRoot: '/fake/DeepSeekHarness' }),
+    teamIdsProvider: async () => ['alpha', 'beta'],
     fetchImpl: async url => {
       requestedUrl = url
       return { ok: true, status: 200, async json() { return { tag_name: 'v0.2.7', draft: false, prerelease: false } } }
@@ -220,6 +223,9 @@ test('release updater detects newer stable versions and launches a detached upda
   assert.equal(workerConfig.tag, 'v0.2.7')
   assert.equal(workerConfig.targetVersion, '0.2.7')
   assert.equal(workerConfig.parentHome, manager.parentHome)
+  assert.deepEqual(workerConfig.teamIds, ['alpha', 'beta'], 'PEER-PIN-001：闸一六面名录须随 workerConfig 下发')
+  assert.equal(workerConfig.botPackage, 'ds-bot')
+  assert.equal(workerConfig.currentRoot, '/fake/DeepSeekHarness/current', 'PEER-PIN-001：current 链接坐标须下发')
   assert.equal(spawned.options.detached, true)
   assert.equal((await updater.readState()).state, 'downloading')
   await workerExit(1, null)
@@ -298,6 +304,19 @@ test('release worker verifies the tagged package, installs it, and retains a rol
   await writeFile(path.join(sourceRoot, 'package.json'), JSON.stringify({ name: 'ds-headbot', version: '0.2.7', scripts: { test: 'node --test' } }))
   await writeFile(path.join(sourceRoot, 'index.js'), 'export {}\n')
   await writeFile(path.join(sourceRoot, 'lib/release-updater.js'), 'export const updater = true\n')
+  // PEER-PIN-001 闸一素材：六面实载（controller＋两队）、current 链接与发布件配对表。
+  const appRoot = path.join(root, 'DeepSeekHarness')
+  const currentRoot = path.join(appRoot, 'current')
+  await mkdir(path.join(appRoot, 'versions', '0.2.5'), { recursive: true })
+  await symlink(path.join('versions', '0.2.5'), currentRoot)
+  const writeBotManifest = async home => {
+    const dir = path.join(home, 'profiles/web/node_modules/ds-bot')
+    await mkdir(dir, { recursive: true })
+    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ name: 'ds-bot', version: '0.4.3' }))
+  }
+  await writeBotManifest(parentHome)
+  await writeBotManifest(path.join(managerRoot, 'teams', 'alpha', 'home'))
+  await writeFile(path.join(sourceRoot, 'pairing.json'), JSON.stringify({ 'ds-headbot': '0.2.7', 'ds-bot': '0.4.3', dsh: '0.2.5' }))
   const sourceTar = path.join(root, 'source.tar.gz')
   execFileSync('/usr/bin/tar', ['-czf', sourceTar, '-C', root, 'archive-root'])
   const sourceBytes = await readFile(sourceTar)
@@ -315,8 +334,15 @@ test('release worker verifies the tagged package, installs it, and retains a rol
     if (args[0] === 'pack') {
       const manifest = JSON.parse(await readFile(path.join(options.cwd, 'package.json'), 'utf8'))
       const destination = args[args.indexOf('--pack-destination') + 1]
+      // PEER-PIN-001：闸一从候选 tgz 真读 pairing.json，pack 桩必须出真 tarball（package/ 前缀）。
+      const stage = path.join(root, `pack-${manifest.version}-${Math.random().toString(36).slice(2)}`)
+      await mkdir(path.join(stage, 'package'), { recursive: true })
+      await writeFile(path.join(stage, 'package/package.json'), JSON.stringify({ name: 'ds-headbot', version: manifest.version }))
+      await writeFile(path.join(stage, 'package/index.js'), 'export {}\n')
+      try { await writeFile(path.join(stage, 'package/pairing.json'), await readFile(path.join(options.cwd, 'pairing.json'))) } catch (error) { if (error.code !== 'ENOENT') throw error }
       await mkdir(destination, { recursive: true })
-      await writeFile(path.join(destination, `ds-headbot-${manifest.version}.tgz`), `packed:${manifest.version}`)
+      execFileSync('/usr/bin/tar', ['-czf', path.join(destination, `ds-headbot-${manifest.version}.tgz`), '-C', stage, 'package'])
+      await rm(stage, { recursive: true, force: true })
       return { stdout: '', stderr: '' }
     }
     if (args.includes('add')) {
@@ -332,6 +358,7 @@ test('release worker verifies the tagged package, installs it, and retains a rol
   const result = await performHeadbotUpdate({
     targetVersion: '0.2.7', tag: 'v0.2.7', parentHome, managerRoot, profile: 'web', dshCommand: 'dsh', pnpmCommand: 'pnpm',
     restart: { command: '/usr/bin/true', args: [] }, controllerPath: 'dsh', parentPort: 3080,
+    teamIds: ['alpha'], botPackage: 'ds-bot', currentRoot, appRoot,
   }, {
     fetchImpl: async url => {
       fetchUrls.push(String(url))

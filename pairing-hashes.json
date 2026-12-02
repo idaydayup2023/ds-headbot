@@ -1,0 +1,59 @@
+{
+  "schema": "ds-headbot-pairing-hashes/1",
+  "generatedAt": "2026-12-02T11:54:13.256Z",
+  "botPackage": "ds-bot",
+  "botVersion": "0.4.3",
+  "dshVersion": "0.2.2-rc.5",
+  "effectFiles": [
+    "src/host/turns.js",
+    "src/host/tools.js"
+  ],
+  "files": {
+    "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+    "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+  },
+  "faces": {
+    "controller": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    },
+    "tech-project": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    },
+    "subtrans": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    },
+    "ai-writer": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    },
+    "esp32dev": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    },
+    "3d-printlab": {
+      "version": "0.4.3",
+      "files": {
+        "src/host/turns.js": "386ce96db80c60d6d2318a32299779f5",
+        "src/host/tools.js": "f5d5b22b8c3798afaea9bc1e3fbe6a66"
+      }
+    }
+  }
+}

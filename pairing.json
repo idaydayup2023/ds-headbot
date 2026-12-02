@@ -1,0 +1,7 @@
+{
+  "schema": "ds-headbot-pairing/1",
+  "generatedAt": "2026-12-02T11:54:13.256Z",
+  "ds-headbot": "0.4.33",
+  "ds-bot": "0.4.3",
+  "dsh": "0.2.2-rc.5"
+}
